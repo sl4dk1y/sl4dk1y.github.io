@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -28,7 +28,7 @@ async function makeFixture(t, current = priorHash, previous = null, legacy = fal
   const state = legacy ? (current || '') + '\n' : current ? 'current=' + current + '\nprevious=' + (previous || '') + '\n' : ''
   await writeFile(path.join(root, '.github/avatar-source.sha256'), state)
   await writeFile(path.join(root, 'src/content/portfolio.ts'), "export const profile = {\n  avatar: '" + currentPath + "',\n  avatarFallback: '" + previousPath + "',\n}\n")
-  await writeFile(path.join(root, 'index.html'), '<img src="' + currentPath + '"><img src="' + currentPath + '">')
+  await writeFile(path.join(root, 'index.html'), '<img src="' + currentPath + '">')
   await writeFile(path.join(root, 'public/images/github-avatar.webp'), webpBytes)
   if (current) await writeFile(path.join(root, 'public/images/github-avatar-' + current + '.webp'), webpBytes)
   if (previous) await writeFile(path.join(root, 'public/images/github-avatar-' + previous + '.webp'), webpBytes)
@@ -71,7 +71,7 @@ test('new avatar is encoded and updates only the avatar references', async (t) =
   assert.equal(result.asset, 'public/images/github-avatar-' + sourceHash + '.webp')
   assert.equal((await readFile(path.join(root, '.github/avatar-source.sha256'), 'utf8')), 'current=' + sourceHash + '\nprevious=' + priorHash + '\n')
   assert.equal((await readFile(path.join(root, 'src/content/portfolio.ts'), 'utf8')).split(sourceHash).length - 1, 1)
-  assert.equal((await readFile(path.join(root, 'index.html'), 'utf8')).split(sourceHash).length - 1, 2)
+  assert.equal((await readFile(path.join(root, 'index.html'), 'utf8')).split(sourceHash).length - 1, 1)
   assert.equal((await readFile(path.join(root, 'src/content/portfolio.ts'), 'utf8')).includes('/images/github-avatar-' + priorHash + '.webp'), true)
   assert.deepEqual(await autoAvatarNames(root), ['github-avatar-' + priorHash + '.webp', 'github-avatar-' + sourceHash + '.webp'].sort())
 })
@@ -258,6 +258,29 @@ test('legacy hash state migrates without relying on file timestamps', async (t) 
   const hashB = createHash('sha256').update(photoB).digest('hex')
   assert.equal(result.previous, 'public/images/github-avatar-' + priorHash + '.webp')
   assert.equal((await readFile(path.join(root, '.github/avatar-source.sha256'), 'utf8')), 'current=' + hashB + '\nprevious=' + priorHash + '\n')
+})
+
+test('current homepage has exactly one static avatar and rejects missing or duplicate references', async (t) => {
+  const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  const html = await readFile(path.join(projectRoot, 'index.html'), 'utf8')
+  const references = html.match(/src="\/images\/github-avatar(?:-[a-f0-9]{64})?\.webp"/g) || []
+  assert.equal(references.length, 1)
+
+  const root = await makeFixture(t, sourceHash)
+  const files = ['index.html', 'src/content/portfolio.ts', '.github/avatar-source.sha256', 'public/images/github-avatar-' + sourceHash + '.webp']
+  const snapshot = () => Promise.all(files.map(async (file) => {
+    const filePath = path.join(root, file)
+    return [await readFile(filePath), (await stat(filePath)).mtimeMs]
+  }))
+  const before = await snapshot()
+  const unchanged = await syncAvatar({ root, fetchImpl: mockFetch(), encode: async () => assert.fail('unchanged avatar must not be encoded') })
+  assert.equal(unchanged.changed, false)
+  assert.deepEqual(await snapshot(), before)
+
+  for (const invalid of ['', '<img ' + references[0] + '><img ' + references[0] + '>']) {
+    await writeFile(path.join(root, 'index.html'), invalid)
+    await assert.rejects(syncAvatar({ root, fetchImpl: mockFetch() }), /Expected exactly one static avatar reference/)
+  }
 })
 
 test('fallback and static links remain aligned with the local-first app chain', async () => {

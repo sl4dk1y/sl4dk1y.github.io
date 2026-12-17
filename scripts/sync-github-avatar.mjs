@@ -218,7 +218,7 @@ export async function syncAvatar({ root, fetchImpl = fetch, encode = defaultEnco
     referenceCount += 1
     return 'src="/images/' + assetName + '"'
   })
-  if (referenceCount !== 2) fail('Expected exactly two static avatar references in index.html.')
+  if (referenceCount !== 1) fail('Expected exactly one static avatar reference in index.html.')
   let previousHash
   if (state.current !== sourceHash && await hasValidAvatar(root, state.current)) {
     previousHash = state.current
