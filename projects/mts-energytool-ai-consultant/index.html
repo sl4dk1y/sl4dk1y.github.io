@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF7F8" />
+    <script>
+      const colors = { day: '#FAF7F8', sunset: '#FBF5F1', forest: '#F4F7F2', rain: '#F3F6F8', night: '#100D10' }
+      try { const saved = localStorage.getItem('portfolio-theme'); const migrated = saved === 'light' ? 'day' : saved === 'dark' ? 'night' : saved; document.documentElement.dataset.theme = Object.prototype.hasOwnProperty.call(colors, migrated) ? migrated : 'day' } catch {}
+      document.querySelector('meta[name="theme-color"]').content = colors[document.documentElement.dataset.theme]
+    </script>
+    <meta name="description" content="A Hack&Change 2026 team project: a RAG consultant with a competition adapter and web chat prototype." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MTS EnergyTool AI Consultant | sl4dk1y" />
+    <meta property="og:description" content="A Hack&Change 2026 team project: a RAG consultant with a competition adapter and web chat prototype." />
+    <meta property="og:url" content="https://sl4dk1y.github.io/projects/mts-energytool-ai-consultant/" />
+    <meta property="og:image" content="https://sl4dk1y.github.io/og-card-v2.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MTS EnergyTool AI Consultant | sl4dk1y" />
+    <meta name="twitter:description" content="A Hack&Change 2026 team project: a RAG consultant with a competition adapter and web chat prototype." />
+    <link rel="canonical" href="https://sl4dk1y.github.io/projects/mts-energytool-ai-consultant/" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <noscript><link rel="stylesheet" href="/noscript.css" /></noscript>
+    <title>MTS EnergyTool AI Consultant | sl4dk1y</title>
+  </head>
+  <body>
+    <noscript>
+      <main class="no-script-case">
+        <a href="/">sl4dk1y</a>
+        <p>HACK&amp;CHANGE 2026 · TEAM PROJECT</p>
+        <h1>MTS EnergyTool AI Consultant</h1>
+        <p>An energy consultant that answers from a knowledge base. The team built a competition adapter and a separate web chat prototype.</p>
+        <h2>Problem</h2>
+        <p>The consultant needs to answer questions from the supplied materials, follow the dialogue and ask for missing details.</p>
+        <h2>Approach</h2>
+        <p>Both adapters use Consultant Engine to retrieve passages and send them to a model through an OpenAI-compatible API. The competition adapter reads and writes CSV; the web API manages chat sessions and saves leads with the user’s consent.</p>
+        <h2>Architecture</h2>
+        <ol><li>CSV adapter or FastAPI</li><li>Consultant Engine</li><li>RAG: BM25 and optional vector search</li><li>Context to LLM</li><li>Response to adapter</li></ol>
+        <h2>Engineering decisions</h2>
+        <p>The CSV adapter runs independently of FastAPI and SQLite. BM25 remains available if optional search channels fail. SQLite stores web sessions and leads only.</p>
+        <h2>My contribution</h2>
+        <p>I led the team, coordinated integration and worked on backend architecture, the Consultant Engine and LLM orchestration.</p>
+        <h2>Validation and scope</h2>
+        <p>The repository includes tests for the adapter, engine, retrieval, leads and API using synthetic data and mocked services. The prototype has no live MTS or CRM integration. The project materials do not confirm a final placement or quality scores from the competition platform.</p>
+        <h2>Outcome</h2>
+        <p>The team built a competition adapter and a React/FastAPI web prototype with chat history and consent-based lead collection.</p>
+        <a href="https://github.com/sl4dk1y/MTS-EnergyTool-AI-Consultant" rel="noreferrer noopener">View public repository ↗</a>
+      </main>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

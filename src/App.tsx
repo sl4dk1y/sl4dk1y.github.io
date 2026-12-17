@@ -211,6 +211,7 @@ function App() {
           <h2>{t.case.decisions}</h2>
           <ul>{activeCase.decisions[locale].map((decision) => <li key={decision}>{decision}</li>)}</ul>
         </section>
+        {activeCase.contribution && <section className="case-decisions"><h2>{t.case.contribution}</h2><p>{activeCase.contribution[locale]}</p></section>}
         <div className="case-evidence">
           <section><h2>{t.case.validation}</h2><p>{activeCase.validation[locale]}</p></section>
           <section><h2>{t.case.outcome}</h2><p>{activeCase.outcome[locale]}</p>{activeCase.caveat && <p className="case-caveat"><strong>{t.case.caveat}:</strong> {activeCase.caveat[locale]}</p>}</section>

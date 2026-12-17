@@ -1,6 +1,6 @@
 import type { Locale } from './types'
 
-export const featuredCaseOrder = ['rag-retrieval-research', 'snapkeep', 'ai-text-helper'] as const
+export const featuredCaseOrder = ['mts-energytool-ai-consultant', 'rag-retrieval-research', 'snapkeep', 'ai-text-helper'] as const
 
 export type CaseDiagramSpec =
   | { type: 'sequence'; steps: string[] }
@@ -25,6 +25,7 @@ export type CaseStudy = {
   validation: Record<Locale, string>
   outcome: Record<Locale, string>
   caveat?: Record<Locale, string>
+  contribution?: Record<Locale, string>
   tags: string[]
   repository: string
   repositoryStatus?: Record<Locale, string>
@@ -33,6 +34,44 @@ export type CaseStudy = {
 }
 
 export const caseStudies: CaseStudy[] = [
+  {
+    id: 'mts-energytool-ai-consultant',
+    path: '/projects/mts-energytool-ai-consultant/',
+    name: 'MTS EnergyTool AI Consultant',
+    featured: true,
+    eyebrow: { en: 'Hack&Change 2026 · team project', ru: 'Hack&Change 2026 · командный проект' },
+    maturity: { en: 'Competition adapter · web prototype', ru: 'Конкурсный адаптер · веб-прототип' },
+    summary: {
+      en: 'An energy consultant that answers from a knowledge base. The team built a competition adapter and a separate web chat prototype.',
+      ru: 'Консультант отвечает на вопросы об энергорешениях по базе знаний. Команда создала CSV-адаптер для конкурса и веб-прототип чата.',
+    },
+    problem: {
+      en: 'The consultant needs to answer questions from the supplied materials, follow the dialogue and ask for missing details.',
+      ru: 'Консультант должен отвечать по предоставленным материалам, учитывать историю диалога и уточнять недостающие сведения.',
+    },
+    approach: {
+      en: 'Both adapters use Consultant Engine to retrieve passages and send them to a model through an OpenAI-compatible API. The competition adapter reads and writes CSV; the web API manages chat sessions and saves leads with the user’s consent.',
+      ru: 'Оба адаптера используют Consultant Engine: он находит фрагменты базы и передаёт их модели через OpenAI-совместимый API. Конкурсный адаптер читает и записывает CSV, а веб-API управляет сессиями чата и сохраняет заявки с согласия пользователя.',
+    },
+    architecture: {
+      en: { type: 'sequence', steps: ['CSV adapter or FastAPI', 'Consultant Engine', 'RAG: BM25 and optional vector search', 'Context to LLM', 'Response to adapter'] },
+      ru: { type: 'sequence', steps: ['CSV-адаптер или FastAPI', 'Consultant Engine', 'RAG: BM25 и опциональный векторный поиск', 'Контекст для LLM', 'Ответ адаптеру'] },
+    },
+    diagramTitle: { en: 'Shared engine and separate adapters', ru: 'Общий движок и отдельные адаптеры' },
+    diagramCaption: { en: 'Both adapters call the engine. Retrieval supplies context for the LLM; SQLite belongs only to the web API.', ru: 'Оба адаптера вызывают движок. Поиск передаёт контекст модели, а SQLite используется только веб-API.' },
+    decisions: {
+      en: ['The CSV adapter runs independently of FastAPI and SQLite.', 'BM25 remains available if optional vector search or reranking fails.', 'The web API stores sessions in SQLite and requires consent before saving a lead.'],
+      ru: ['CSV-адаптер работает независимо от FastAPI и SQLite.', 'При сбое векторного поиска или реранжирования система может использовать BM25.', 'Веб-API хранит сессии в SQLite и сохраняет заявку только с согласия пользователя.'],
+    },
+    validation: { en: 'The repository includes tests for the adapter, engine, retrieval, leads and API using synthetic data and mocked services.', ru: 'В репозитории есть тесты адаптера, движка, поиска, заявок и API на синтетических данных и заглушках сервисов.' },
+    contribution: { en: 'I led the team, coordinated integration and worked on backend architecture, the Consultant Engine and LLM orchestration.', ru: 'Я руководил командой, координировал интеграцию и работал над архитектурой backend, Consultant Engine и оркестрацией LLM.' },
+    outcome: { en: 'The team built a competition adapter and a React/FastAPI web prototype with chat history and consent-based lead collection.', ru: 'Команда создала конкурсный адаптер и веб-прототип на React и FastAPI с историей чата и сбором заявок с согласия пользователя.' },
+    caveat: { en: 'The prototype has no live MTS or CRM integration. The project materials do not confirm a final placement or quality scores from the competition platform.', ru: 'Прототип не подключён к рабочим системам МТС или CRM. В материалах проекта не указаны подтверждённые оценки качества с конкурсной платформы и итоговое место.' },
+    tags: ['Python', 'FastAPI', 'RAG', 'React', 'SQLite'],
+    repository: 'https://github.com/sl4dk1y/MTS-EnergyTool-AI-Consultant',
+    title: { en: 'MTS EnergyTool AI Consultant | sl4dk1y', ru: 'MTS EnergyTool AI Consultant | sl4dk1y' },
+    description: { en: 'A Hack&Change 2026 team project: a RAG consultant with a competition adapter and web chat prototype.', ru: 'Командный проект Hack&Change 2026: RAG-консультант, конкурсный адаптер и веб-прототип чата.' },
+  },
   {
     id: 'ai-text-helper',
     path: '/projects/ai-text-helper/',

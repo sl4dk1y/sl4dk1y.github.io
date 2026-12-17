@@ -15,6 +15,7 @@ export default defineConfig({
         codebaseAtlas: 'projects/codebase-atlas/index.html',
         contextWaypoint: 'projects/context-waypoint/index.html',
         humanWriting: 'projects/human-writing/index.html',
+        mtsEnergytool: 'projects/mts-energytool-ai-consultant/index.html',
       },
     },
   },
